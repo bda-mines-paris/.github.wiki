@@ -1,4 +1,4 @@
-Bienvenue au wiki du BDA.
+Bienvenue au wiki du BDA!
 
 [[Page membre BDA|Utilisation du site]]
 
