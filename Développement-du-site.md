@@ -25,6 +25,7 @@ Le site est hébergé grâce à divers services AWS.
 ### Accès à la BDD à distance
 - Pour des mesures de sécurité, la connection MySQL ne peut se faire directement que depuis l'EC2.
   - Cependant, vous pouvez passer par un "tunnel SSH" pour pouvoir visualiser, avec MySQL Workbench, la BDD: https://aws.amazon.com/premiumsupport/knowledge-center/rds-mysql-ssh-workbench-connect-ec2/
+  - Pour pouvoir développer en local, un article similaire: https://aws.amazon.com/premiumsupport/knowledge-center/rds-connect-using-bastion-host-linux/
 
 ## Nom de domaine
 
