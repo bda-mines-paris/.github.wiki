@@ -12,6 +12,8 @@ La documentation spécifique au code se fait sur les READMEs respectifs. Cette p
 # Hébergement du site
 
 Le site est hébergé grâce à divers services AWS. 
+- Les étapes principales est détaillée ici: https://codeburst.io/deploy-angular-2-node-js-website-using-aws-1ac169d6bbf
+- Il faut ajouter à cela la mise en place d'un RDS
 
 ## Architecture générale
 ## S3 Bucket
@@ -29,4 +31,21 @@ Le site est hébergé grâce à divers services AWS.
 
 ## Nom de domaine
 
+- Pas un service d'AWS, on utilise namecheap [bda-minesparis.fr](bda-minesparis.fr)
+
+# Prix
+## AWS
+
+- Pour l'instant, on était sur la version gratuite qui dure 1an. Comment faire pour ne pas avoir à refaire une config chaque année ?
+  - Payer XX$/mois. Si on garde ce qu'on a maintenant, ça va être trop: autour de 20$/mois. 
+  - Si on arrive à intégrer RDS dans l'EC2, on peut diviser par 2 les coûts
+  - Est-ce que le BDA accepte de payer quand même 100€/an ?
+- Autre solution: host on Rézal
+
+## Nom de domaine
+
 - On paie ~12€ / an pour le nom de domaine: [bda-minesparis.fr](bda-minesparis.fr)
+
+# Onboarding - nouveau mandat
+## Changer les photos et les membres
+## Cotisants
