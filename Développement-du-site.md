@@ -47,5 +47,8 @@ Le site est hébergé grâce à divers services AWS.
 - On paie ~12€ / an pour le nom de domaine: [bda-minesparis.fr](bda-minesparis.fr)
 
 # Onboarding - nouveau mandat
-## Changer les photos et les membres
-## Cotisants
+
+1. Changer le logo en bas à droite
+2. Remplir dans la BDD la table `newMembers`, qui contient les membres du BDA et leur poste
+3. **Cotisants**:
+  - Lors des cotisations, demander **l'ID du portail**, ou leur ID du site s'ils en ont pas sur le portail.
