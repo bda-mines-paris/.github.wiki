@@ -4,13 +4,16 @@
 
 2. S'assurer que tout marche bien en local
 
+3. Continuer la lecture, pour mettre en place l'hébergement
 
 # Hébergement du site
 
 Le site est hébergé grâce à Amazon Web Services. A chaque passace BDA, le respo RSI doit créer son propre compte AWS, et "re-mettre" en place son site.
 
+
 <details>
 <summary>Pourquoi est-ce qu'on doit refaire à chaque passace ?</summary>
+---
 C'est un choix que j'ai effectué cette année. Voici les options disponibles:
 
 *(attention, le prix ne prend pas en compte le nom de domaine [bda-minesparis.fr](bda-minesparis.fr) (12€/an))*
@@ -38,8 +41,10 @@ C'est un choix que j'ai effectué cette année. Voici les options disponibles:
     - Dur de trouver qqchose à moins de 50€/an. Quelques exemples:
       a. Utiliser entièrement **alwaysdata**, il est possible de tout mettre dessus (front + back + bdd) mais si ça prend plus de 100MB  il faut payer 7€/mois
       b. Utiliser DigitalOcean, l'offre la moins chère c'est 4€/mois
+---
 </details>
  
+
 - Les étapes principales est détaillée ici: https://codeburst.io/deploy-angular-2-node-js-website-using-aws-1ac169d6bbf
 - Il faut ajouter à cela la mise en place d'un RDS
 
