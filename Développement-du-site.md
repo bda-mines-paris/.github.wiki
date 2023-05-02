@@ -8,6 +8,7 @@
 
 4. Lire et exécuter la partie "Onboarding - nouveau mandat"
 
+
 # Hébergement du site
 
 Le site est hébergé grâce à Amazon Web Services. A chaque passace BDA, le respo RSI doit créer son propre compte AWS, et "re-mettre" en place son site.
@@ -53,10 +54,13 @@ C'est un choix que j'ai effectué cette année. Voici les options disponibles:
 
 Prérequis:
   - Un compte AWS (oui, il faut mettre une carte bancaire)
+    - Mettez la langue en anglais si ce n'est pas le cas pour pouvoir mieux suivre (de toute façon en info c'est toujours mieux d'avoir les messages en anglais pour pouvoir faire des recherches google)
   - Des connaissances en dev web (je n'explique pas grand chose, c'est plus une liste de tâches qu'un tuto ou guide)
     - Si vous avez du mal, c'est normal. Posez des questions à Google ou aux anciens respos (moi en premier: theo.takla@etu.minesparis.psl.eu). Bon courage !
 
-*Attention: si vous trouvez que j'ai ultra-simplifié/dit des choses fausses, c'est normal j'ai la flemme. C'est par contre normalement suffisant comme info pour débuter, quand on a déjà des connaissances générales.*
+Disclaimers: 
+  - Si vous trouvez que j'ai ultra-simplifié/dit des choses fausses, c'est normal j'ai la flemme. C'est par contre normalement suffisant comme info pour débuter, quand on a déjà des connaissances générales en webdev
+  - Quand je parle parfois de sécurité, évidemment dans notre cas c'est un "overkill", on a pas besoin d'avoir un truc aussi complexe que ça pour un simple site BDA (surtout quand on sait que ya 1 an les mdp étaient en clair sur Github...). C'est juste pour apprendre et avoir des bons réflexes, et être plus proche de comment ça se fait « en vrai ».
 
 ## Architecture générale
 
@@ -125,7 +129,7 @@ Les "EC2" sont (pour simplifier) des petits serveurs sur lesquels on va pouvoir 
 
 
 <details>
-<summary><b>Configurer le S3 Bucket</b></summary>
+<summary><b>Configurer l'EC2</b></summary>
 
 ---
 
@@ -139,7 +143,7 @@ Les "EC2" sont (pour simplifier) des petits serveurs sur lesquels on va pouvoir 
       - Noter le nom du *Security group* créé
 
 
-2. **Post-création:** rien
+2. **Post-création:** rien à faire
 
 3. **Comment se connecter ?**
    a. Dans le dossier où `<nom_de_la_clé>.pem` est stocké, on peut exécuter `ssh -i <nom_de_la_clé>.pem ec2-user@XX.XXX.XX.X`, en replaçant XX.XXX.XX.X par la *Public IPv4 address* qu'on trouve dans *Instance Summary*.
@@ -155,12 +159,45 @@ Les "EC2" sont (pour simplifier) des petits serveurs sur lesquels on va pouvoir 
 
 Un service proposé par AWS pour héberger des bases de données, en particulier on peut mettre une BDD MySQL. Ce qui est cool, c'est qu'ils font aussi des backups réguliers, les mises à jour, etc. 
 
+<details>
+<summary><b>Configurer la RDS</b></summary>
+
+---
+
+1. **Création:** tout par défaut, sauf:
+
+   a. Choisir *Standard Create*
+
+   b. Sélectionner *MySQL* (et pas Aurora, enfin ça devrait marcher aussi mais je n'ai pas essayé)
+
+   c. Dans la section *Availability and durability*, choisir *Single DB instance* (l'option par défaut n'est pas gratuite)
+
+   d. Choisir un nom logique
+
+   e. Choisir un *Master Password*, et s'en rappeler !
+
+   f. Dans *Connectivity*, choisir *Connect to an EC2 compute resource*. Ensuite, dans *EC2 instance*, utiliser le menu déroulant pour choisir l'EC2 qu'on a créé tout à l'heure. _Cela veut dire qu'on ne pourra accéder à la BDD que depuis l'EC2, ce qui est le plus sécurisé._
+
+   g. A l'endroit où ils proposent de choisir le type de machine, sélectionner `db.t3.micro`, ce qui nous suffira amplement
+
+
+2. **Post-création:** rien à faire
+
+3. **Comment se connecter ?**
+   a. Dans le dossier où `<nom_de_la_clé>.pem` est stocké, on peut exécuter `ssh -i <nom_de_la_clé>.pem ec2-user@XX.XXX.XX.X`, en replaçant XX.XXX.XX.X par la *Public IPv4 address* qu'on trouve dans *Instance Summary*.
+   b. On se retrouve alors sur une ligne de command Linux: on est sur le serveur ! 
+
+
+---
+
+</details>
+
 ### Utilisation
 - Les tables intéressantes sont celles qui ont le préfixe `new*`, le reste ne sert à rien (elles sont documentées dans le README de `website-backend`)
 
 ### Accès à la BDD à distance
-- Pour des mesures de sécurité, la connection MySQL ne peut se faire directement que depuis l'EC2
-  - Cependant, vous pouvez passer par un "tunnel SSH" pour pouvoir visualiser, avec MySQL Workbench, la BDD: https://aws.amazon.com/premiumsupport/knowledge-center/rds-mysql-ssh-workbench-connect-ec2/
+- Pour des mesures de sécurité, la connection MySQL ne peut se faire directement que depuis l'EC2, comme vous avez vu dans la configuration
+  - Cependant, vous pouvez passer par un « tunnel SSH » pour pouvoir visualiser, avec **MySQL Workbench**, la BDD: https://aws.amazon.com/premiumsupport/knowledge-center/rds-mysql-ssh-workbench-connect-ec2/
   - Pour pouvoir développer en local, un article similaire: https://aws.amazon.com/premiumsupport/knowledge-center/rds-connect-using-bastion-host-linux/
 
 
