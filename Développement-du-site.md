@@ -50,10 +50,13 @@ C'est un choix que j'ai effectué cette année. Voici les options disponibles:
 ---
 
 </details>
- 
-Enfin, il faut un peu de connaissances en dev web, posez des questions à Google ou anciens respos si c'est pas clair. C'est parti !
 
-*Attention: si vous trouvez que j'ai ultra-simplifié/dit des choses fausses, c'est normal j'ai la flemme. C'est par contre normalement suffisant comme info pour débuter*
+Prérequis:
+  - Un compte AWS (oui, il faut mettre une carte bancaire)
+  - Des connaissances en dev web (je n'explique pas grand chose, c'est plus une liste de tâches qu'un tuto ou guide)
+    - Si vous avez du mal, c'est normal. Posez des questions à Google ou aux anciens respos (moi en premier: theo.takla@etu.minesparis.psl.eu). Bon courage !
+
+*Attention: si vous trouvez que j'ai ultra-simplifié/dit des choses fausses, c'est normal j'ai la flemme. C'est par contre normalement suffisant comme info pour débuter, quand on a déjà des connaissances générales.*
 
 ## Architecture générale
 
@@ -62,7 +65,7 @@ Enfin, il faut un peu de connaissances en dev web, posez des questions à Google
 - **BDD**: MySQL
 
 On utilise pour chaque composant un service AWS différent.
-Le schéma et les étapes principales sont expliquées ici: https://codeburst.io/deploy-angular-2-node-js-website-using-aws-1ac169d6bbf. Il y a cependant quelques modifs.
+Le schéma et les étapes principales sont expliquées ici: https://codeburst.io/deploy-angular-2-node-js-website-using-aws-1ac169d6bbf, mais j'ai tout retranscrit pour notre cas particulier.
 
 
 
@@ -76,15 +79,19 @@ Les "bucket" AWS permettent de servir des fichiers "statiques" (HTML/CSS/JS pour
 ---
 
 1. **Création:** tout par défaut, sauf:
-  a. Choisir comme nom `bda-frontend-p22`
-  b. Choisir eu-west-3 (Paris) pour l'*AWS Region*
-  c. S'assurer que *Block all public access* n'est **pas** sélectionné (on veut qu'il soit public, c'est normal que AWS te mette en garde)
+
+   a. Choisir comme nom `bda-frontend-p22`
+
+   b. Choisir eu-west-3 (Paris) pour l'*AWS Region*
+
+   c. S'assurer que *Block all public access* n'est **pas** sélectionné (on veut qu'il soit public, c'est normal que AWS te mette en garde)
+
 
 2. **Post-création:** une fois que vous avez créé le bucket
-  a. Aller dans *Properties*, puis éditer vers la fin *Static website hosting*:
-    i. Vérifier que c'est activé
-    ii. Le type d'hébergement c'est *Host a static website*
-    iii. Mettre `index.html` comme *Index document*
+   a. Aller dans *Properties*, puis éditer vers la fin *Static website hosting*:
+      - Vérifier que c'est activé
+      - Le type d'hébergement c'est *Host a static website*
+      - Mettre `index.html` comme *Index document*
   b. Aller dans *Permissions*, puis modifier la *Bucket policy* pour qu'elle soit égale à:
 
 ```
@@ -103,14 +110,13 @@ Les "bucket" AWS permettent de servir des fichiers "statiques" (HTML/CSS/JS pour
 ```
 
 3. **Comment y ajouter des objets ?**
-  a. Utiliser l'interface en ligne
-  b. Utiliser le AWS CLI pour le faire depuis la ligne de commande
-    i. Moi j'utilise `aws s3 cp ./build/ s3://bda-frontend-p21/ --recursive` pour envoyer les fichiers générés par Angular dans `build/`
+   - Utiliser l'interface en ligne
+   - Utiliser le AWS CLI pour le faire depuis la ligne de commande
+     - Moi j'utilise `aws s3 cp ./build/ s3://bda-frontend-p21/ --recursive` pour envoyer les fichiers générés par Angular dans `build/`. Il faut avant cela se login sur le AWS CLI.
 
 ---
 
 </details>
-
 
 
 ## Backend: EC2 Instance
@@ -118,6 +124,31 @@ Les "bucket" AWS permettent de servir des fichiers "statiques" (HTML/CSS/JS pour
 Les "EC2" sont (pour simplifier) des petits serveurs sur lesquels on va pouvoir exécuter notre module avec `node`.
 
 
+<details>
+<summary><b>Configurer le S3 Bucket</b></summary>
+
+---
+
+1. **Création:** tout par défaut, sauf:
+
+   a. Choisir un nom logique
+
+   b. Dans *Key pair (login)*, il faut *Create a new key pair*. Cette clé te permettra de te login sur ton serveur, pour y avoir accès (remplace le mot de passe) ! Il ne faut donc pas perdre le fichier `blabla.pem` qui te sera donné, et il ne faudra *jamais la partager*. 
+
+   c. Dans la section *Network settings*, il faut activer *Allow HTTPS traffic from the internet* et *Allow HTTP traffic from the internet*, pour que l'on puisse recevoir des requêtes (en plus de *Allow SSH traffic from Anywhere*)
+      - Noter le nom du *Security group* créé
+
+
+2. **Post-création:** rien
+
+3. **Comment se connecter ?**
+   a. Dans le dossier où `<nom_de_la_clé>.pem` est stocké, on peut exécuter `ssh -i <nom_de_la_clé>.pem ec2-user@XX.XXX.XX.X`, en replaçant XX.XXX.XX.X par la *Public IPv4 address* qu'on trouve dans *Instance Summary*.
+   b. On se retrouve alors sur une ligne de command Linux: on est sur le serveur ! 
+
+
+---
+
+</details>
 
 
 ## Base de données: RDS
@@ -128,7 +159,7 @@ Un service proposé par AWS pour héberger des bases de données, en particulier
 - Les tables intéressantes sont celles qui ont le préfixe `new*`, le reste ne sert à rien (elles sont documentées dans le README de `website-backend`)
 
 ### Accès à la BDD à distance
-- Pour des mesures de sécurité, la connection MySQL ne peut se faire directement que depuis l'EC2.
+- Pour des mesures de sécurité, la connection MySQL ne peut se faire directement que depuis l'EC2
   - Cependant, vous pouvez passer par un "tunnel SSH" pour pouvoir visualiser, avec MySQL Workbench, la BDD: https://aws.amazon.com/premiumsupport/knowledge-center/rds-mysql-ssh-workbench-connect-ec2/
   - Pour pouvoir développer en local, un article similaire: https://aws.amazon.com/premiumsupport/knowledge-center/rds-connect-using-bastion-host-linux/
 
