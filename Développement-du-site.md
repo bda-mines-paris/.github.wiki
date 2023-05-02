@@ -62,36 +62,90 @@ Enfin, il faut un peu de connaissances en dev web, posez des questions à Google
 - **BDD**: MySQL
 
 On utilise pour chaque composant un service AWS différent.
+Le schéma et les étapes principales sont expliquées ici: https://codeburst.io/deploy-angular-2-node-js-website-using-aws-1ac169d6bbf. Il y a cependant quelques modifs.
+
+
 
 ## Frontend: S3 Bucket
 
 Les "bucket" AWS permettent de servir des fichiers "statiques" (HTML/CSS/JS pour le frontend). C'est donc là-bas que l'on va mettre les fichiers générés par Angular, les photos du site, etc.
 
+<details>
+<summary><b>Configurer le S3 Bucket</b></summary>
+
+---
+
+1. **Création:** tout par défaut, sauf:
+  a. Choisir comme nom `bda-frontend-p22`
+  b. Choisir eu-west-3 (Paris) pour l'*AWS Region*
+  c. S'assurer que *Block all public access* n'est **pas** sélectionné (on veut qu'il soit public, c'est normal que AWS te mette en garde)
+
+2. **Post-création:** une fois que vous avez créé le bucket
+  a. Aller dans *Properties*, puis éditer vers la fin *Static website hosting*:
+    i. Vérifier que c'est activé
+    ii. Le type d'hébergement c'est *Host a static website*
+    iii. Mettre `index.html` comme *Index document*
+  b. Aller dans *Permissions*, puis modifier la *Bucket policy* pour qu'elle soit égale à:
+
+```
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "PublicReadGetObject",
+            "Effect": "Allow",
+            "Principal": "*",
+            "Action": "s3:GetObject",
+            "Resource": "arn:aws:s3:::bda-frontend-p22/*"
+        }
+    ]
+}
+```
+
+3. **Comment y ajouter des objets ?**
+  a. Utiliser l'interface en ligne
+  b. Utiliser le AWS CLI pour le faire depuis la ligne de commande
+    i. Moi j'utilise `aws s3 cp ./build/ s3://bda-frontend-p21/ --recursive` pour envoyer les fichiers générés par Angular dans `build/`
+
+---
+
+</details>
+
+
+
 ## Backend: EC2 Instance
 
 Les "EC2" sont (pour simplifier) des petits serveurs sur lesquels on va pouvoir exécuter notre module avec `node`.
+
+
+
 
 ## Base de données: RDS
 
 Un service proposé par AWS pour héberger des bases de données, en particulier on peut mettre une BDD MySQL. Ce qui est cool, c'est qu'ils font aussi des backups réguliers, les mises à jour, etc. 
 
-## Cloudfront
-
-C'est le service qui va permettre de tout lier ensemble. C'est lui qui lie le nom de domaine, redirige les requêtes vers l'EC2 ou le bucket en fonction de leur nature, etc. En bonus, AWS permet 
-
-
-- Backend: MySQL
-- Les tables intéressantes sont celles qui ont le préfixe `new*`, le reste ne sert à rien
+### Utilisation
+- Les tables intéressantes sont celles qui ont le préfixe `new*`, le reste ne sert à rien (elles sont documentées dans le README de `website-backend`)
 
 ### Accès à la BDD à distance
 - Pour des mesures de sécurité, la connection MySQL ne peut se faire directement que depuis l'EC2.
   - Cependant, vous pouvez passer par un "tunnel SSH" pour pouvoir visualiser, avec MySQL Workbench, la BDD: https://aws.amazon.com/premiumsupport/knowledge-center/rds-mysql-ssh-workbench-connect-ec2/
   - Pour pouvoir développer en local, un article similaire: https://aws.amazon.com/premiumsupport/knowledge-center/rds-connect-using-bastion-host-linux/
 
+
+
+## Autres services
+
+C'est les services qui vont permettre de tout lier ensemble. Lie le nom de domaine, redirige les requêtes vers l'EC2 ou le bucket en fonction de leur nature, etc. En bonus, cloudfront a un système de cache très performant, même si c'est tout un peu overkill.
+
+### Cloudfront
+### Route 53
+
+
+
 ## Nom de domaine
 
 - Pas un service d'AWS, on utilise namecheap [bda-minesparis.fr](bda-minesparis.fr)
-
 
 # Prix
 ## AWS
