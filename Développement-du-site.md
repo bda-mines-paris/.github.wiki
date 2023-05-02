@@ -4,7 +4,9 @@
 
 2. S'assurer que tout marche bien en local
 
-3. Continuer la lecture, pour mettre en place l'hébergement
+3. Lire et exécuter la partie "Hébergement du site"
+
+4. Lire et exécuter la partie "Onboarding - nouveau mandat"
 
 # Hébergement du site
 
@@ -12,8 +14,10 @@ Le site est hébergé grâce à Amazon Web Services. A chaque passace BDA, le re
 
 
 <details>
-<summary>Pourquoi est-ce qu'on doit refaire à chaque passace ?</summary>
+<summary><b>Pourquoi est-ce qu'on doit refaire à chaque passace ?</b></summary>
+
 ---
+
 C'est un choix que j'ai effectué cette année. Voici les options disponibles:
 
 *(attention, le prix ne prend pas en compte le nom de domaine [bda-minesparis.fr](bda-minesparis.fr) (12€/an))*
@@ -24,6 +28,7 @@ C'est un choix que j'ai effectué cette année. Voici les options disponibles:
     - Permet d'apprendre beaucoup, si on est intéressé par le dev web: outils plus complexes (comme CloudFront), sensibilisation a des bonnes pratiques qu'on a pas avec les méthodes artisanales, intéressant pour un CV (beaucoup de monde utilise AWS !), etc..
   - **Désavantages**: 
     - Il faut remettre en place le système chaque année, donc un peu (mais pas trop) d'investissement de votre part
+    - Pas compatible avec un boycott Amazon (AWS c'est leur source principale de revenus :cry:)
 
 2. Mettre le backend sur **AWS**, et le frontend + BDD sur **alwaysdata**
   - **Prix:** 0€/an
@@ -41,18 +46,39 @@ C'est un choix que j'ai effectué cette année. Voici les options disponibles:
     - Dur de trouver qqchose à moins de 50€/an. Quelques exemples:
       a. Utiliser entièrement **alwaysdata**, il est possible de tout mettre dessus (front + back + bdd) mais si ça prend plus de 100MB  il faut payer 7€/mois
       b. Utiliser DigitalOcean, l'offre la moins chère c'est 4€/mois
+
 ---
+
 </details>
  
+Enfin, il faut un peu de connaissances en dev web, posez des questions à Google ou anciens respos si c'est pas clair. C'est parti !
 
-- Les étapes principales est détaillée ici: https://codeburst.io/deploy-angular-2-node-js-website-using-aws-1ac169d6bbf
-- Il faut ajouter à cela la mise en place d'un RDS
+*Attention: si vous trouvez que j'ai ultra-simplifié/dit des choses fausses, c'est normal j'ai la flemme. C'est par contre normalement suffisant comme info pour débuter*
 
 ## Architecture générale
-## S3 Bucket
-## EC2 Instance
+
+- **Frontend**: Angular + SCSS
+- **Backend**: NodeJS
+- **BDD**: MySQL
+
+On utilise pour chaque composant un service AWS différent.
+
+## Frontend: S3 Bucket
+
+Les "bucket" AWS permettent de servir des fichiers "statiques" (HTML/CSS/JS pour le frontend). C'est donc là-bas que l'on va mettre les fichiers générés par Angular, les photos du site, etc.
+
+## Backend: EC2 Instance
+
+Les "EC2" sont (pour simplifier) des petits serveurs sur lesquels on va pouvoir exécuter notre module avec `node`.
+
+## Base de données: RDS
+
+Un service proposé par AWS pour héberger des bases de données, en particulier on peut mettre une BDD MySQL. Ce qui est cool, c'est qu'ils font aussi des backups réguliers, les mises à jour, etc. 
+
 ## Cloudfront
-## RDS
+
+C'est le service qui va permettre de tout lier ensemble. C'est lui qui lie le nom de domaine, redirige les requêtes vers l'EC2 ou le bucket en fonction de leur nature, etc. En bonus, AWS permet 
+
 
 - Backend: MySQL
 - Les tables intéressantes sont celles qui ont le préfixe `new*`, le reste ne sert à rien
@@ -66,9 +92,9 @@ C'est un choix que j'ai effectué cette année. Voici les options disponibles:
 
 - Pas un service d'AWS, on utilise namecheap [bda-minesparis.fr](bda-minesparis.fr)
 
+
 # Prix
 ## AWS
-
 - Pour l'instant, on était sur la version gratuite qui dure 1an. Comment faire pour ne pas avoir à refaire une config chaque année ?
   - Payer XX$/mois. Si on garde ce qu'on a maintenant, ça va être trop: autour de 20$/mois. 
   - Si on arrive à intégrer RDS dans l'EC2, on peut diviser par 2 les coûts
@@ -78,6 +104,7 @@ C'est un choix que j'ai effectué cette année. Voici les options disponibles:
 ## Nom de domaine
 
 - On paie ~12€ / an pour le nom de domaine: [bda-minesparis.fr](bda-minesparis.fr)
+
 
 # Onboarding - nouveau mandat
 
