@@ -1,3 +1,5 @@
+**Ce document n'a pas encore été mis à jour pour le mandat P21, ne sert que d'archive**
+
 Ceci est le manuel d'utilisation du site destiné à la modération et l'administration
 
 Auteurs:
