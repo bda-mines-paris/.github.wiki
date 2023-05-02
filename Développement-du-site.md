@@ -1,17 +1,45 @@
 # Quickstart
 
-Pour commencer, cloner les repos `website-backend` et `website-frontend`, puis suivre les instructions des 2 READMEs pour pouvoir développer en local.
+1. Cloner les repos `website-backend` et `website-frontend`, puis suivre les instructions des 2 READMEs pour pouvoir développer en local. La documentation du code se fait sur les READMEs respectifs. Cette page ne sert qu'à expliquer le fonctionnement de l'hébergement.
 
-La documentation spécifique au code se fait sur les READMEs respectifs. Cette page ne sert qu'à expliquer le fonctionnement de l'hébergement.
+2. S'assurer que tout marche bien en local
 
-# Organisation du code
-
-## Logique
-## BDD
 
 # Hébergement du site
 
-Le site est hébergé grâce à divers services AWS. 
+Le site est hébergé grâce à Amazon Web Services. A chaque passace BDA, le respo RSI doit créer son propre compte AWS, et "re-mettre" en place son site.
+
+<details>
+<summary>Pourquoi est-ce qu'on doit refaire à chaque passace ?</summary>
+C'est un choix que j'ai effectué cette année. Voici les options disponibles:
+
+*(attention, le prix ne prend pas en compte le nom de domaine [bda-minesparis.fr](bda-minesparis.fr) (12€/an))*
+1. Tout mettre sur AWS (le frontend, le backend, la BDD (base de données)). C'est l'option que j'ai mis en place pendant le mandat P21.
+  - **Prix:** en gros, <10€/an la preimère année. Par contre, il faut refaire un compte et la configuration chaque année.
+  - **Avantages**:
+    - Avec les services disponibles, en les utilisant bien, la performance du site est inégalable
+    - Permet d'apprendre beaucoup, si on est intéressé par le dev web: outils plus complexes (comme CloudFront), sensibilisation a des bonnes pratiques qu'on a pas avec les méthodes artisanales, intéressant pour un CV (beaucoup de monde utilise AWS !), etc..
+  - **Désavantages**: 
+    - Il faut remettre en place le système chaque année, donc un peu (mais pas trop) d'investissement de votre part
+
+2. Mettre le backend sur **AWS**, et le frontend + BDD sur **alwaysdata**
+  - **Prix:** 0€/an
+  - **Avantages**:
+    - Gratos
+  - **Désavantages**:
+    - Plus de latence
+    - On doit quand même reconfigurer l'hébergement du backend chaque année, mais 
+
+3. Trouver un autre service qui nous permettrait de ne pas avoir à refaire des trucs chaque année. J'ai pas essayé, mais il faudrait !
+  - **Prix:** ??/an
+  - **Avantages**:
+    - Une passace plus sereine pour le respo
+  - **Désavantages**
+    - Dur de trouver qqchose à moins de 50€/an. Quelques exemples:
+      a. Utiliser entièrement **alwaysdata**, il est possible de tout mettre dessus (front + back + bdd) mais si ça prend plus de 100MB  il faut payer 7€/mois
+      b. Utiliser DigitalOcean, l'offre la moins chère c'est 4€/mois
+</details>
+ 
 - Les étapes principales est détaillée ici: https://codeburst.io/deploy-angular-2-node-js-website-using-aws-1ac169d6bbf
 - Il faut ajouter à cela la mise en place d'un RDS
 
