@@ -56,7 +56,7 @@ Prérequis:
   - Un compte AWS (oui, il faut mettre une carte bancaire)
     - Mettez la langue en anglais si ce n'est pas le cas pour pouvoir mieux suivre (de toute façon en info c'est toujours mieux d'avoir les messages en anglais pour pouvoir faire des recherches google)
   - Des connaissances en dev web (je n'explique pas grand chose, c'est plus une liste de tâches qu'un tuto ou guide)
-    - Si vous avez du mal, c'est normal. Posez des questions à Google ou aux anciens respos (moi en premier: theo.takla@etu.minesparis.psl.eu). Bon courage !
+    - Si vous avez du mal, c'est normal. Posez des questions à Google ou aux anciens respos. Bon courage !
 
 Disclaimers: 
   - Si vous trouvez que j'ai ultra-simplifié/dit des choses fausses, c'est normal j'ai la flemme. C'est par contre normalement suffisant comme info pour débuter, quand on a déjà des connaissances générales en webdev
@@ -71,7 +71,11 @@ Disclaimers:
 On utilise pour chaque composant un service AWS différent.
 Le schéma et les étapes principales sont expliquées ici: https://codeburst.io/deploy-angular-2-node-js-website-using-aws-1ac169d6bbf, mais j'ai tout retranscrit pour notre cas particulier.
 
-
+## Note importante
+Il me semble que le HTTPS n'est pas prit en charge par défaut, il faut donc être très prudent.  
+Le site ne devrait pas être accessible au public tant que le HTTPS n'est pas mit en place  
+Les mots de passe ne circulent pas en clair mais ils seront quand même interceptable.  
+Utiliser uniquement des faux mdp du genre azerty pour tester le fonctionnement du site.
 
 ## Frontend: S3 Bucket
 
@@ -96,6 +100,8 @@ Les "bucket" AWS permettent de servir des fichiers "statiques" (HTML/CSS/JS pour
       - Vérifier que c'est activé
       - Le type d'hébergement c'est *Host a static website*
       - Mettre `index.html` comme *Index document*
+      - Mettre `index.html` comme *document d'erreur* (pour que les routes d'angular fonctionnent)
+
   b. Aller dans *Permissions*, puis modifier la *Bucket policy* pour qu'elle soit égale à:
 
 ```
@@ -114,7 +120,7 @@ Les "bucket" AWS permettent de servir des fichiers "statiques" (HTML/CSS/JS pour
 ```
 
 3. **Comment y ajouter des objets ?**
-   - Utiliser l'interface en ligne
+   - Utiliser l'interface en ligne (beaucoup plus simple)
    - Utiliser le AWS CLI pour le faire depuis la ligne de commande
      - Moi j'utilise `aws s3 cp ./build/ s3://bda-frontend-p21/ --recursive` pour envoyer les fichiers générés par Angular dans `build/`. Il faut avant cela se login sur le AWS CLI.
 
@@ -142,13 +148,20 @@ Les "EC2" sont (pour simplifier) des petits serveurs sur lesquels on va pouvoir 
    c. Dans la section *Network settings*, il faut activer *Allow HTTPS traffic from the internet* et *Allow HTTP traffic from the internet*, pour que l'on puisse recevoir des requêtes (en plus de *Allow SSH traffic from Anywhere*)
       - Noter le nom du *Security group* créé
 
-
-2. **Post-création:** rien à faire
-
-3. **Comment se connecter ?**
-   a. Dans le dossier où `<nom_de_la_clé>.pem` est stocké, on peut exécuter `ssh -i <nom_de_la_clé>.pem ec2-user@XX.XXX.XX.X`, en replaçant XX.XXX.XX.X par la *Public IPv4 address* qu'on trouve dans *Instance Summary*.
+2. **Comment se connecter ?**
+   a. Dans le dossier où `<nom_de_la_clé>.pem` est stocké, on peut exécuter `ssh -i <nom_de_la_clé>.pem ec2-user@XX.XXX.XX.X`, en replaçant XX.XXX.XX.X par la *Public IPv4 address* qu'on trouve dans *Instance Summary*. (sur Windows, utiliser Putty peut simplifier les choses si on a des erreurs sur les droits d'accès de la clé)
    b. On se retrouve alors sur une ligne de command Linux: on est sur le serveur ! 
+   c. Alternative: on peut accéder à la ligne de commande directement depuis l'interface AWS avec un shell en ligne.
 
+
+3. **Post-création:** 
+   a. En se connectant en SSH ou avec le shell en ligne, on peut lancer le serveur temporairement avec `node index.js` mais ce n'est pas la solution pour créer un serveur permanent (juste pour débugger vite fais)
+   b. Pour créer un serveur permanent: https://levelup.gitconnected.com/deploying-a-node-app-on-amazon-ec2-d2fb9a6757eb (voir section 4):
+      - Installer pm2: `npm install -g pm2`
+      - `pm2 start app.js
+      - `pm2 save`
+      - `pm2 startup` et recopier la commande qui s'affiche pour que le serveur se relance automatiquement à chaque redémarrage de l'instance
+      - Utiliser `pm2 logs` pour continuer de voir les console.log dans la console
 
 ---
 
@@ -163,6 +176,15 @@ Un service proposé par AWS pour héberger des bases de données, en particulier
 <summary><b>Configurer la RDS</b></summary>
 
 ---
+0. **Prérequis important**: Créer un groupe de paramètres (https://stackoverflow.com/questions/34203399/lower-case-table-names-setting-in-amazon-rds): 
+
+   a. Accéder au menu de création sur le coté gauche
+
+   b. Cliquer sur créer un groupe de paramètres, lui donner un nom et une description, valider
+
+   c. Trouver le champ `lower_case_table_names` et lui mettre la valeur 1, sauvegarder.
+
+   d. Il sera important de spécifier ce groupe de paramètres *à la création* de la base (on ne peut pas le modifier après coup)
 
 1. **Création:** tout par défaut, sauf:
 
@@ -180,13 +202,24 @@ Un service proposé par AWS pour héberger des bases de données, en particulier
 
    g. A l'endroit où ils proposent de choisir le type de machine, sélectionner `db.t3.micro`, ce qui nous suffira amplement
 
+   h. Accéder a la section *Configuration supplémentaire* tout en bas de la page de création (juste au dessus du bouton valider et des sections sur le pricing
 
-2. **Post-création:** rien à faire
+   i. Donner le nom de la base de données (j'ai choisi `bda` simplement)
 
-3. **Comment se connecter ?**
-   a. Dans le dossier où `<nom_de_la_clé>.pem` est stocké, on peut exécuter `ssh -i <nom_de_la_clé>.pem ec2-user@XX.XXX.XX.X`, en replaçant XX.XXX.XX.X par la *Public IPv4 address* qu'on trouve dans *Instance Summary*.
-   b. On se retrouve alors sur une ligne de command Linux: on est sur le serveur ! 
+   j. Sélectionner le groupe de paramètre créé précédemment, et enfin valider la création
 
+2. **Comment se connecter ?**
+
+   a. Sur Windows, j'utilise MySQLWorkbench, il suffit de créer une connexion par un tunnel ssh:
+      - A la création d'une nouvelle connexion, sélectionner "standard TCP/IP over SSH
+      - Remplir la partie SSH avec les informations du ec2 (donner l'adresse IP pas l'url) 
+      - Le MySQL Hostname est l'URL donnée a l'instance RDS ("point de terminaison" quand on clique dessus sur l'interface AWS)
+   b. Sur d'autres OS, ou si on veut pas utiliser MySQLWorkench, on peut tenter en ligne de commande: Il faut passer par un tunnel ssh car l'instance RDS est accessible uniquement depuis ec2, je vous laisse trouver comment faire, je suis faible je choisi la GUI.
+
+      - Dans le dossier où `<nom_de_la_clé>.pem` est stocké, on peut exécuter `ssh -i <nom_de_la_clé>.pem ec2-user@XX.XXX.XX.X`, en replaçant XX.XXX.XX.X par la *Public IPv4 address* qu'on trouve dans *Instance Summary*.
+      - On se retrouve alors sur une ligne de command Linux: on est sur le serveur ! 
+
+3. **Post-création:**  Avec MySQLWorkbench: se connecter et copier le contenu du fichier dbTables.sql pour créer les tables (vides) ou bien utiliser le fichier dump.sql (fourni par le mandat précédent) pour restaurer les tables et leur contenu.
 
 ---
 
@@ -207,6 +240,7 @@ Un service proposé par AWS pour héberger des bases de données, en particulier
 C'est les services qui vont permettre de tout lier ensemble. Lie le nom de domaine, redirige les requêtes vers l'EC2 ou le bucket en fonction de leur nature, etc. En bonus, cloudfront a un système de cache très performant, même si c'est tout un peu overkill.
 
 ### Cloudfront
+J'ai setup ça mais je sais pas si c'est utile, de toutes façons ça ne marche qu'a moitié.
 ### Route 53
 
 
