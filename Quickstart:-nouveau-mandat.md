@@ -75,7 +75,8 @@ Le schéma et les étapes principales sont expliquées ici: https://codeburst.io
 Il me semble que le HTTPS n'est pas prit en charge par défaut, il faut donc être très prudent.  
 Le site ne devrait pas être accessible au public tant que le HTTPS n'est pas mit en place  
 Les mots de passe ne circulent pas en clair mais ils seront quand même interceptable.  
-Utiliser uniquement des faux mdp du genre azerty pour tester le fonctionnement du site.
+Utiliser uniquement des faux mdp du genre azerty pour tester le fonctionnement du site.  
+Voir la section sur Cloudfront ci-dessous pour configurer le https.
 
 ## Frontend: S3 Bucket
 
@@ -239,9 +240,34 @@ Un service proposé par AWS pour héberger des bases de données, en particulier
 
 C'est les services qui vont permettre de tout lier ensemble. Lie le nom de domaine, redirige les requêtes vers l'EC2 ou le bucket en fonction de leur nature, etc. En bonus, cloudfront a un système de cache très performant, même si c'est tout un peu overkill.
 
-### Cloudfront
-J'ai setup ça mais je sais pas si c'est utile, de toutes façons ça ne marche qu'a moitié.
-### Route 53
+### Cloudfront / DNS
+Il est possible d'accéder au site web via l'url bda-minesparis.fr si le bucket s3 est nommé identiquement, cette façon de faire ne permet pas l'accès en https, il faut donc passer par Cloudfront.  
+
+Il faut grosso modo suivre le guide de l'article qui présente assez bien comment définir l'accès à l'api (en https, les navigateurs bloquent les requêtes non sécurisées vers des url différentes, il faut donc que l'api soit accessible via l'url bda-minesparis.fr/api/*)
+
+Il est probable que vous ayez des erreurs "CNAME déjà utilisé par une autre ressource", bah bonne chance  
+
+Commencez par créer une distribution cloudfront normale reliée au bucket s3, vous devriez être capable d'accèder au site via une url "*****.cloudfront.net" 
+
+Une fois que vous avez accès au DNS sur namecheap: 
+![image](https://github.com/bda-mines-paris/.github/assets/12273196/fe069149-8bf3-4e2c-95df-be4394d017cf)
+Configurez le comme ceci, en remplaçant l'url cloudfront avec la votre.
+
+Editez ensuite votre distribution pour ajouter le CNAME "bda-minesparis.fr", il faut également demander un certificat 
+![image](https://github.com/bda-mines-paris/.github/assets/12273196/67cc4f3a-c13d-4d37-9417-10d35a73756b)
+
+Une fois le certificat demandé, pour que aws le certifie, ils doivent confirmer que vous êtes le réel possesseur de cette url, vous avez deux choix, j'ai utilisé le mécanisme qui passe par le dns (j"ai oublié le nom déso)
+![image](https://github.com/bda-mines-paris/.github/assets/12273196/5e58aeb1-d968-4ed6-9a5e-33f4f33f6b65)
+ il suffit de rajouter un champ avec ces valeurs sur namecheap, puis il faut actualiser un peu les pages pendant quelques minutes.
+
+Vous pouvez enfin confirmer les paramètres de la distrib cloudfront en espérant ne pas avoir d'erreur lié au CNAME (pensez a bien contacter les rsi précédents pour qu'ils suppriment leur distrib cloudfront car ça peut interférer. (la procédure demande du temps(10 minutes ?) pour que aws s'en rende compte)  
+
+Une fois ceci fait vous devriez pouvoir accéder au site en https via l'url bda-minesparis.fr 
+Il faut bien rajouter la route /api/* en suivant l'article sinon le site n'aura pas accès au backend.
+
+Au niveau du bucket s3, il y'a la possibilité de setup une policy pour que seule la distrib cloudfront puisse accèder au contenu mais je n'ai pas réussi a la setup, à la place j'ai laissé la config que l'on trouve dans l'article
+
+### Route 53 (truc de dns, j'y ai pas touché )
 
 
 
