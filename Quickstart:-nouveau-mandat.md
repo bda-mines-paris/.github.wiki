@@ -264,6 +264,9 @@ Vous pouvez enfin confirmer les paramètres de la distrib cloudfront en espéran
 
 Une fois ceci fait vous devriez pouvoir accéder au site en https via l'url bda-minesparis.fr 
 Il faut bien rajouter la route /api/* en suivant l'article sinon le site n'aura pas accès au backend.
+Cloudfront bloque les paramètres d'URL par défaut, il faut donc spécifier cette configuration pour autoriser les query strings (et désactiver le cache)
+![image](https://github.com/bda-mines-paris/.github/assets/12273196/7a0447c6-29ae-4350-ab6e-edb6768b1eb0)
+ 
 
 Au niveau du bucket s3, il y'a la possibilité de setup une policy pour que seule la distrib cloudfront puisse accèder au contenu mais je n'ai pas réussi a la setup, à la place j'ai laissé la config que l'on trouve dans l'article
 
