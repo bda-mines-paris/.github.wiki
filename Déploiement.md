@@ -1,6 +1,6 @@
 # Hébergement sur Rézal (octobre 2024)
 
-## Historique et raisonnement
+## Historique et raisonnement (pour l'historique)
 
 Depuis la refonte du site en P21, il était hébergé sur AWS (Amazon Web Services). 
 Chaque année, le.a respo RSI se créait un compte AWS et utilisait son année d'hébergement gratuit pour faire tourner le site. Plusieurs microservices AWS différents étaient utilisés pour mettre en communication les différents éléments constitutifs du site (frontend, backend, BDD | principalement des instances ECS et des buckets ?). 
