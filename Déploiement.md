@@ -78,8 +78,8 @@ Ensuite, il faut mettre en place la base de données. On utilise `mariadb`. C'es
 * Installer `mariadb` : suivre [ce tutoriel bien fait](https://www.digitalocean.com/community/tutorials/how-to-install-mariadb-on-debian-11). Au cas où il est down : `apt install mariadb-server` puis `mysql_secure_configuration`
 * Créer une `database` : `mariadb -u root` puis exécuter `CREATE DATABASE [nom de la BDD]`
 * [Créer un utilisateur](https://mariadb.com/kb/en/create-user/) et lui donner les privilèges `SELECT, INSERT, UPDATE, DELETE` sur toutes les tables de cette `database` : 
-`CREATE USER [username]@'localhost' IDENTIFIED BY '[password]'
+```CREATE USER [username]@'localhost' IDENTIFIED BY '[password]'
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON [nom de la database].* TO [username]@'localhost'
 
-FLUSH PRIVILEGES`
+FLUSH PRIVILEGES```
