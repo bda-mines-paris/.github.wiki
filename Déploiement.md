@@ -1,6 +1,4 @@
-# Hébergement sur Rézal (octobre 2024)
-
-## Historique et raisonnement (pour l'historique)
+# Historique et raisonnement (pour l'historique)
 
 Depuis la refonte du site en P21, il était hébergé sur AWS (Amazon Web Services). 
 Chaque année, le.a respo RSI se créait un compte AWS et utilisait son année d'hébergement gratuit pour faire tourner le site. Plusieurs microservices AWS différents étaient utilisés pour mettre en communication les différents éléments constitutifs du site (frontend, backend, BDD | principalement des instances ECS et des buckets ?). 
@@ -25,8 +23,63 @@ Après une passation P22 -> P23 chaotique du point de vue RSI, qui allait abouti
 
 La présentation de l'architecture et de la procédure de déploiement qui suit est le résultat de cette migration.
 
-## Architecture
+# Architecture
 
 ![Schéma de l'architecture de déploiement sur Rézal](https://raw.githubusercontent.com/bda-mines-paris/.github/refs/heads/main/architecture_bda_rezal.png)
 
-## Tutoriel de déploiement
+# Tutoriel de déploiement
+
+Dans cette section, je détaille plus ou moins tout ce que j'ai fait pour déployer le site sur Rézal.
+
+## Création des VMs et installation des packages
+
+* Aller sur proxmox (`10.20.1.56:8006`) et se connecter (demander aux Rézaleu.x.ses pour les ids)
+* Pour créer une VM : Create VM en haut à droite, j'ai choisi Debian 11, tout laisser par défaut ensuite sauf les caractéristiques techniques (coeurs CPU, mémoire RAM, mémoire disque), ajuster les paramètres en fonction d'à quel point vous voulez une machine puissante (j'ai mis 4 coeurs, 8 Go de RAM et 100 Go de disque dur si je dis pas de bêtise, augmenter si le site est régulièrement surchargé ou si le DD est régulièrement plein)
+
+Une fois les VM crées, je recommande de suivre le tutoriel dans la documentation Rézal sur l'hyperviseur (aka proxmox), mais en gros :
+
+### Ajout d'une IP statique
+
+La VM est créée et elle est sur le réseau, mais actuellement elle n'a pas d'IP fixe, c'est le principe du DHCP. Or nous on a besoin d'une IP qui ne bouge pas pour pouvoir mettre en place des routes qui seront toujours valides (i.e. "quand tu reçois une requête vers bda.rezal-mdm.com, envoie-là sur **cette machine**).
+Pour configurer une IP statique :
+* Sur pfsense (donc sur Hadès), aller dans l'onglet Services -> DHCP Leases et repérer l'adresse MAC de la machine considérée grâce à son `hostname`. La copier.
+* Aller ensuite dans Services -> DHCP Server et ajouter une IP statique en bas (bouton "Add"), mettre l'IP que vous voulez parmi celles non déjà utilisées, et la lier à l'adresse MAC que vous avez copiée.
+* Sur la machine considérée, modifier ensuite le fichier `/etc/network/interfaces` en adaptant celui de la machine Cerbère (c'est celle qui héberge le site du Rézal) avec l'IP que vous avez entrée dans pfsense.
+* Reboot
+
+_NB : je sais pas pourquoi mais sur les VMs que j'ai créées, le services "network interfaces" n'arrive pas à se lancer, mais c'est pas grave parce que la machine est quand même bien connectée au Rézal._
+
+### Configuration d'apt et installation des packages
+
+Pour installer des packages, Debian utilise `apt`, et il faut le configurer. Pour ça, il faut modifier la liste des sources `apt` (c'est un fichier texte avec des liens et des options de config pour savoir où chercher les packages)
+* voir [cet exemple](https://wiki.debian.org/fr/SourcesList#Exemple_de_sources.list) et remplacer `bookworm` par le nom de la version de Debian que vous avez installé (pour Debian 11 par exemple, c'est `bullseye`)
+* Exécuter la commande `apt update`
+
+Une fois que vous avez `apt` configuré, vous pouvez installer tous les packages que vous voulez, en particulier :
+* `ssh` pour pouvoir utiliser `scp` pour transférer un backup de la BDD par exemple
+* `nodejs` ou `angular` 
+* git
+
+Je ne détaillerai pas la configuration de ssh ici mais c'est très facilement trouvable sur Internet.
+
+_NB : si vous voulez transférer des fichiers depuis un ordi hors Rézal, le plus simple c'est de `scp` le fichier sur Hades, puis `scp` depuis Hades vers la machine considérée._
+
+## Instructions par machine
+
+### Backend
+
+Le backend c'est assez simple. Il va falloir :
+
+* Cloner le repo du backend sur la machine (`git clone https://github.com/bda-mines-paris/website-backend` après avoir installé git)
+* Installer `node.js` : [suivre les instructions officielles](https://nodejs.org/en/download/package-manager/current). Je recommande d'utiliser `fnm` comme indiqué, c'est beaucoup plus simple. Attention au numéro de version, si jamais certains packages refusent de s'installer ensuite à cause d'une version trop récente de Node.js, installer une version plus vieille (pareil suivre les instructions).
+* Suivre les instructions sur [le wiki du backend](https://github.com/bda-mines-paris/website-backend/blob/main/doc/startup.md) pour installer les packages nécessaires.
+
+Ensuite, il faut mettre en place la base de données. On utilise `mariadb`. C'est comme `mysql` mais open-source je crois, en tout cas ça se base sur le même code.
+* Installer `mariadb` : suivre [ce tutoriel bien fait](https://www.digitalocean.com/community/tutorials/how-to-install-mariadb-on-debian-11). Au cas où il est down : `apt install mariadb-server` puis `mysql_secure_configuration`
+* Créer une `database` : `mariadb -u root` puis exécuter `CREATE DATABASE [nom de la BDD]`
+* [Créer un utilisateur](https://mariadb.com/kb/en/create-user/) et lui donner les privilèges `SELECT, INSERT, UPDATE, DELETE` sur toutes les tables de cette `database` : 
+`CREATE USER [username]@'localhost' IDENTIFIED BY '[password]'
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON [nom de la database].* TO [username]@'localhost'
+
+FLUSH PRIVILEGES`
