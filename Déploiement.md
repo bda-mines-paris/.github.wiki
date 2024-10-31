@@ -27,6 +27,6 @@ La présentation de l'architecture et de la procédure de déploiement qui suit 
 
 ## Architecture
 
-
+![Schéma de l'architecture de déploiement sur Rézal](https://raw.githubusercontent.com/bda-mines-paris/.github/refs/heads/main/architecture_bda_rezal.png)
 
 ## Tutoriel de déploiement
