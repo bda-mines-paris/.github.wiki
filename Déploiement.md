@@ -85,3 +85,17 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON [nom de la database].* TO [username]@'lo
 
 FLUSH PRIVILEGES
 ```
+
+Ensuite, transférer un backup de la BDD (un `.sql`) sur la machine et exécuter la commande :
+```
+mysql -u root -p [nom de la BDD] > [nom du backup].sql
+```
+Celle-ci va ajouter toutes les données (tables, entrées...) à la database créée à partir du backup. Eventuellement redémarrer mariadb : `systemctl restart mariadb` pour vérifier que tout fonctionne bien.
+
+Enfin, il faut configurer le fichier .env avec tous les paramètres du backend. Adapter une version précédente. Le `hostname` est `localhost`. Pour le modifier (ou le créer), utiliser `nano .env` à la racine du backend. (`nano` est un éditeur de texte sur Linux facile d'utilisation).
+
+Utiliser `node index.js` à la racine du backend pour vérifier que tout se passe bien. Normalement, les messages 'Successfully connected to ...' devraient s'afficher pour la BDD du BDA et la BDD du portail.
+
+_NB : Si vous avez des erreurs `ERR_CONNECTION_REFUSED` ou équivalent, il faut peut-être ajouter `http://` devant les hostnames._
+
+Ensuite, optionnel mais très pratique : créer un service pour que le backend se lance automatiquement au démarrage de la VM en arrière-plan. Voir `systemd`, il faut trouver le dossier d'installation de `node.js` puis faire un service qui lance la commande `[chemin vers Node] [chemin vers index.js]` avec comme working directory le dossier de `index.js` (pour pouvoir lire le `.env`)
