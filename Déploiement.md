@@ -99,3 +99,80 @@ Utiliser `node index.js` à la racine du backend pour vérifier que tout se pass
 _NB : Si vous avez des erreurs `ERR_CONNECTION_REFUSED` ou équivalent, il faut peut-être ajouter `http://` devant les hostnames._
 
 Ensuite, optionnel mais très pratique : créer un service pour que le backend se lance automatiquement au démarrage de la VM en arrière-plan. Voir `systemd`, il faut trouver le dossier d'installation de `node.js` puis faire un service qui lance la commande `[chemin vers Node] [chemin vers index.js]` avec comme working directory le dossier de `index.js` (pour pouvoir lire le `.env`)
+
+### Frontend
+
+* Cloner le repo du frontend, suivre les instructions d'installation du frontend (pour installer npm, utiliser fnm comme pour le backend si possible)
+* Changer l'url de l'environnement de production pour que l'url de l'api soit l'adresse du site du BDA (sinon, problèmes de CORS ou de récupération de contenu via HTTP sur une page HTTPS, et les navigateurs n'aiment pas)
+* Compiler le frontend : `ng build`
+* Optionnel mais recommandé: Déplacer le dossier produit en output dans un dossier dédié (`/var/frontend/` par exemple)
+
+Ensuite, configurer Nginx :
+* Installer nginx
+* Modifier la page default (`/etc/nginx/sites-enabled/default`) avec un éditeur de texte pour qu'il ressemble à ça :
+
+```
+server {
+    listen 80;
+    listen [::]:80;
+
+    # ça ça distribue le frontend
+    root /var/frontend/; #remplacer /var/frontend par la racine du frontend compilé
+    index index.html;
+    server_name _;
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # ça c'est un reverse proxy qui va rediriger les requêtes /api/ vers le backend
+    location /api/ { 
+        proxy_pass http://[ip fixe du backend]:[port de fonctionnement du backend]/api/;
+    }
+    
+    # Optionnel ensuite : rajouter des lignes access_log et error_log pour avoir des logs
+}
+```
+Puis redémarrer `nginx` : `systemctl restart nginx`
+
+### Reverse Proxy
+
+Cette partie est probablement la plus difficile pour quelqu'un.e qui ne s'y connaît pas en réseau, mais c'est pas du tout insurmontable.
+
+Étapes :
+* Installer nginx
+* Ajouter la gestion des certificats HTTPS avec certbot pour le nom de domaine du site (par exemple, bda.rezal-mdm.com) -> c'est la partie qui peut être très chronophage parce que la doc est pas très claire, mais en gros il faut faire `certbot -d bda.rezal-mdm.com` après avoir copié le fichier `default` de `sites-enabled`, l'avoir renommé en `bda.rezal-mdm.com` (ou autre nom de domaine) et avoir créé un symlink dans `sites-available` vers le fichier `bda.rzal-mdm.com` de `sites-enabled` (un symlink c'est comme un pointeur en gros). La dernière étape est importante parce que c'est comme ça que certbot reconnaît le nom de domaine, sinon il va ajouter le certificat dans default. S'il le fait, supprimer le certificat (cf doc de `certbot` ou StackOverflow), supprimer les lignes qui sont "`managed by certbot`" dans `default`, puis recommencer après avoir l'architecture des fichiers nginx. Ca m'a pris pas mal de temps et d'essai/erreur, c'est évitable, mais si ça vous arrive Internet est votre meilleur ami.
+
+_NB: Si certbot vous demande si vous voulez rediriger toutes les requêtes HTTP vers du HTTPS, acceptez._
+
+* Configurer le serveur nouvellement créé pour servir de ReverseProxy vers la machine du frontend :
+
+Pour le bloc `server` qui sert à distribuer l'HTTPS (listen 443 ssl) :
+```
+server {
+    server_name [nom de domaine du site du BDA, par exemple bda.rezal-mdm.com];
+    listen 443 ssl;
+   location / {
+        proxy_pass http://[ip fixe de la machine du frontend]:80/$uri$is_args$args;
+    }
+    
+    # Et là toutes les lignes "managed by Certbot"
+    # ...
+}
+```
+
+Puis redémarrer nginx : `systemctl restart nginx`
+
+### Trucs transverses à faire en plus
+
+A ce stade-là normalement tout fonctionne, sauf à l'intérieur du Rézal ! En gros, à l'intérieur du Rézal les machines comprennent pas l'adresse bda.rezal-mdm.com je crois, enfin pour que ça marche il faut :
+* Appeler un.e rézaleux.se pour :
+* Aller sur pfsense
+* Services -> DNS Resolver
+* Ajouter une entrée (bouton vert "Add" en bas) et la remplir avec ces informations :
+
+* Host : le sous-domaine associé au site du BDA (`bda` par exemple)
+* Domain : rezal-mdm.com
+* IP Address : l'ip du ReverseProxy
+* Description : Mettre que c'est pour le site du BDA.
+
+Et ensuite normalement tout fonctionne.
